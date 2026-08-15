@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SHAKTI Terminal</title>
+  <style>
+    :root {
+      --bg-color: #050508;
+      --card-bg: #0f0f15;
+      --neon-green: #00ff66;
+      --neon-cyan: #00f3ff;
+      --neon-red: #ff0055;
+      --neon-yellow: #ffcc00;
+      --text-main: #e2e8f0;
+      --text-dim: #718096;
+      --border-color: #1e1e2d;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.08);
+    }
+
+    /* Network Monitor Bar */
+    .net-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .net-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--neon-red);
+      box-shadow: 0 0 8px var(--neon-red);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.online {
+      background-color: var(--neon-green);
+      box-shadow: 0 0 8px var(--neon-green);
+    }
+
+    .net-metrics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--neon-cyan);
+    }
+
+    .wifi-icon {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    h1.heading {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+      color: #ffffff;
+      letter-spacing: 2px;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Input Wrapper with Clear Button */
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 40px 14px 14px;
+      background: #08080c;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--neon-cyan);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: none;
+      padding: 4px 8px;
+      line-height: 1;
+    }
+
+    .clear-btn:hover {
+      color: var(--neon-red);
+    }
+
+    /* Action Buttons */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-cyberpunk {
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.15);
+    }
+    .btn-cyberpunk:active {
+      background: var(--neon-cyan);
+      color: #000;
+      box-shadow: 0 0 18px var(--neon-cyan);
+    }
+
+    .btn-payback {
+      color: var(--neon-yellow);
+      border: 1px solid var(--neon-yellow);
+      box-shadow: 0 0 10px rgba(255, 204, 0, 0.15);
+    }
+    .btn-payback:active {
+      background: var(--neon-yellow);
+      color: #000;
+      box-shadow: 0 0 18px var(--neon-yellow);
+    }
+
+    .btn-farcry {
+      color: var(--neon-red);
+      border: 1px solid var(--neon-red);
+      box-shadow: 0 0 10px rgba(255, 0, 85, 0.15);
+    }
+    .btn-farcry:active {
+      background: var(--neon-red);
+      color: #000;
+      box-shadow: 0 0 18px var(--neon-red);
+    }
+
+    #status {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      text-align: center;
+      min-height: 20px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Network Status Bar -->
+    <div class="net-bar">
+      <div class="net-status">
+        <div id="statusDot" class="status-dot"></div>
+        <span id="statusText">Checking...</span>
+      </div>
+      <div class="net-metrics">
+        <svg class="wifi-icon" viewBox="0 0 24 24">
+          <path d="M12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.1 8.6 6 12 6c3.4 0 6.5 1.1 9 3l1.8-2.4C19.79 4.34 16.05 3 12 3zm0 6c-2.9 0-5.6.9-7.8 2.5L6 13.9C7.7 12.7 9.7 12 12 12s4.3.7 6 1.9l1.8-2.4C17.6 10.9 14.9 9 12 9zm0 6c-1.8 0-3.4.6-4.7 1.6L12 21l4.7-4.4C15.4 15.6 13.8 15 12 15z"/>
+        </svg>
+        <span id="speedText">Connected</span>
+      </div>
+    </div>
+
+    <h1 class="heading">SHAKTI</h1>
+
+    <form id="dataForm">
+      <div class="field">
+        <label for="inputText">Input Text</label>
+        <div class="input-wrapper">
+          <input type="text" id="inputText" required placeholder="Type input as-is..." autocomplete="off">
+          <button type="button" id="clearBtn" class="clear-btn">&times;</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="btn-group">
+        <button type="button" class="action-btn btn-cyberpunk" onclick="submitData('CyberPunk')">CyberPunk (Col B & E)</button>
+        <button type="button" class="action-btn btn-payback" onclick="submitData('Payback 2')">Payback 2 (Col C & E)</button>
+        <button type="button" class="action-btn btn-farcry" onclick="submitData('Far Cry')">Far Cry (Col D & E)</button>
+      </div>
+    </form>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR5pClRiu7OR1JLXZ-LsmRm302IQXv22lHSviTU0xs0guLQlgKeP0vwSC2dfZ7xJhqRQ/exec";
+
+    // --- CLEAR BUTTON FUNCTIONALITY ---
+    const inputField = document.getElementById("inputText");
+    const clearBtn = document.getElementById("clearBtn");
+
+    inputField.addEventListener("input", () => {
+      clearBtn.style.display = inputField.value.length > 0 ? "block" : "none";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      inputField.value = "";
+      clearBtn.style.display = "none";
+      inputField.focus();
+    });
+
+    // --- TIMESTAMP FORMATTING: HH:MM:SS DD/MM/YY ---
+    function getSimpleTimestamp() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      
+      const hours = pad(now.getHours());
+      const minutes = pad(now.getMinutes());
+      const seconds = pad(now.getSeconds());
+      const day = pad(now.getDate());
+      const month = pad(now.getMonth() + 1);
+      const year = String(now.getFullYear()).slice(-2);
+
+      return `${hours}:${minutes}:${seconds} ${day}/${month}/${year}`;
+    }
+
+    // --- NETWORK STATUS MONITOR ---
+    function updateNetworkStatus() {
+      const isOnline = navigator.onLine;
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const speedText = document.getElementById("speedText");
+
+      if (isOnline) {
+        dot.classList.add("online");
+        statusText.textContent = "Online";
+        statusText.style.color = "var(--neon-green)";
+
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn) {
+          const type = conn.effectiveType ? conn.effectiveType.toUpperCase() : "CONNECTED";
+          const rtt = conn.rtt ? `${conn.rtt}ms` : "";
+          speedText.textContent = `${type} ${rtt ? `(${rtt})` : ""}`;
+        } else {
+          speedText.textContent = "Connected";
+        }
+      } else {
+        dot.classList.remove("online");
+        statusText.textContent = "Offline";
+        statusText.style.color = "var(--neon-red)";
+        speedText.textContent = "No Signal";
+      }
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkStatus();
+      document.getElementById("status").textContent = "Reconnected! Syncing offline queue...";
+      document.getElementById("status").style.color = "var(--neon-cyan)";
+      syncData();
+    });
+
+    window.addEventListener("offline", () => {
+      updateNetworkStatus();
+      document.getElementById("status").textContent = "Device offline. Saved locally.";
+      document.getElementById("status").style.color = "var(--neon-red)";
+    });
+
+    if (navigator.connection) {
+      navigator.connection.addEventListener("change", updateNetworkStatus);
+    }
+
+    updateNetworkStatus();
+
+    // --- DATA SUBMISSION ---
+    async function submitData(target) {
+      const rawValue = inputField.value; // Send as-is without extra modifications
+      if (!rawValue.trim()) {
+        alert("Please enter text before submitting.");
+        return;
+      }
+
+      const statusDiv = document.getElementById("status");
+      const timestamp = getSimpleTimestamp();
+
+      const payload = { rawText: rawValue, timestamp, target };
+
+      saveToOfflineStorage(payload);
+
+      if (navigator.onLine) {
+        await syncData();
+      } else {
+        statusDiv.style.color = "var(--neon-red)";
+        statusDiv.textContent = "[Offline] Data saved locally.";
+      }
+
+      inputField.value = "";
+      clearBtn.style.display = "none";
+    }
+
+    function saveToOfflineStorage(data) {
+      const queue = JSON.parse(localStorage.getItem("offlineQueue") || "[]");
+      queue.push(data);
+      localStorage.setItem("offlineQueue", JSON.stringify(queue));
+    }
+
+    async function syncData() {
+      const statusDiv = document.getElementById("status");
+      let queue = JSON.parse(localStorage.getItem("offlineQueue") || "[]");
+
+      if (queue.length === 0) return;
+
+      if (!SCRIPT_URL || SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        statusDiv.style.color = "var(--neon-red)";
+        statusDiv.textContent = "✖ Error: Web App URL is missing or unconfigured!";
+        return;
+      }
+
+      statusDiv.style.color = "var(--neon-cyan)";
+      statusDiv.textContent = `Syncing ${queue.length} payload(s)...`;
+
+      const remainingQueue = [];
+
+      for (const item of queue) {
+        try {
+          const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+          }
+        } catch (err) {
+          console.error("Upload failed:", err);
+          remainingQueue.push(item);
+        }
+      }
+
+      localStorage.setItem("offlineQueue", JSON.stringify(remainingQueue));
+
+      if (remainingQueue.length === 0) {
+        statusDiv.style.color = "var(--neon-green)";
+        statusDiv.textContent = "✔ Saved to cloud!";
+      } else if (remainingQueue.length === queue.length) {
+        statusDiv.style.color = "var(--neon-red)";
+        statusDiv.textContent = "✖ Connection failed. Data cached locally.";
+      } else {
+        statusDiv.style.color = "var(--neon-red)";
+        statusDiv.textContent = `Partial sync. ${remainingQueue.length} item(s) pending.`;
+      }
+    }
+  </script>
+</body>
+</html>
